@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОТКРЫТИЕ МАЯ 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Press+Start+2P&family=Bangers&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Аниме тянки на фоне — генерируются JS -->
+    <div class="bg-girls" id="bgGirls" aria-hidden="true"></div>
+
+    <header>
+        <h1 class="site-title">ОТКРЫТИЕ МАЯ 2026</h1>
+        <p class="site-sub">ну и погуляли...</p>
+    </header>
+
+    <!-- КОЛЕСО -->
+    <section id="wheel" class="tab-content active">
+        <div class="wheel-area">
+            <div class="wheel-wrapper">
+                <div class="wheel-arrow">▼</div>
+                <canvas id="wheelCanvas" width="720" height="720"></canvas>
+            </div>
+            <div class="side-panel side-panel--right" id="shotCounter"></div>
+        </div>
+
+        <!-- Игроки снизу -->
+        <div class="players-bottom" id="playerPanel"></div>
+
+    </section>
+
+
+    <!-- МОДАЛКА результата колеса -->
+    <div id="shotModal" class="modal-overlay hidden" onclick="closeModal()">
+        <div class="modal-box">
+            <div class="modal-photo-wrap">
+                <img id="modalPhoto" class="modal-photo hidden" src="" alt="">
+                <div id="modalPhotoPlaceholder" class="modal-photo-placeholder hidden">🤷</div>
+            </div>
+            <div class="modal-name" id="modalName"></div>
+            <div class="modal-text">ПЬЁТ ШОТ!</div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        Created by <a href="http://horshevsky.site/" target="_blank" rel="noopener">horshevsky</a>
+    </footer>
+
+    <script src="girls.js"></script>
+    <script src="questions.js"></script>
+    <script src="wheel.js"></script>
+    <script src="quiz.js"></script>
+</body>
+</html>
