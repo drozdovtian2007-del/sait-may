@@ -155,6 +155,7 @@ header {
     max-width: 100%;
     cursor: pointer;
     transition: transform 0.15s;
+    display: block;
 }
 
 #wheelCanvas:hover {
@@ -495,13 +496,11 @@ header {
 
 /* WHEEL AREA */
 .wheel-area {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 16px;
     position: relative;
     z-index: 1;
-    padding: 0 12px;
+    display: flex;
+    justify-content: center;
+    min-height: 760px;
 }
 
 /* БОКОВЫЕ ПАНЕЛИ */
@@ -510,18 +509,25 @@ header {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding-top: 32px;
-    min-width: 80px;
+    width: 140px;
+}
+
+.side-panel--right {
+    position: fixed;
+    top: 50%;
+    left: 75vw;
+    transform: translate(-50%, -50%);
+    z-index: 10;
 }
 
 .side-label {
     font-family: 'Press Start 2P', cursive;
-    font-size: 9px;
+    font-size: 14px;
     color: #ff0080;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
     text-align: center;
-    text-shadow: 0 0 10px rgba(255,0,128,0.6);
-    margin-bottom: 4px;
+    text-shadow: 0 0 14px rgba(255,0,128,0.8);
+    margin-bottom: 8px;
 }
 
 .side-panel--left .side-label {
@@ -607,6 +613,27 @@ header {
 .side-out-badge {
     font-size: 14px;
     line-height: 1;
+}
+
+.shot-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+}
+
+@keyframes shotJump {
+    0%   { transform: translateY(0) scale(1); }
+    25%  { transform: translateY(-22px) scale(1.15); }
+    50%  { transform: translateY(-10px) scale(1.08); }
+    70%  { transform: translateY(-18px) scale(1.12); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+.shot-jump {
+    animation: shotJump 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .shot-badge {

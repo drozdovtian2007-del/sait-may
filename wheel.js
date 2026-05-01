@@ -68,6 +68,46 @@ function stopSpinSound(duration) {
     setTimeout(() => { try { spinNoiseNode && spinNoiseNode.stop(); } catch(e){} spinNoiseNode = null; spinGainNode = null; }, duration * 800);
 }
 
+function playShotSound() {
+    const ctx = getAudioCtx();
+    // Барабанный удар + нисходящий свист
+    const now = ctx.currentTime;
+
+    // Удар (kick)
+    const kick = ctx.createOscillator();
+    const kickGain = ctx.createGain();
+    kick.type = 'sine';
+    kick.frequency.setValueAtTime(180, now);
+    kick.frequency.exponentialRampToValueAtTime(40, now + 0.3);
+    kickGain.gain.setValueAtTime(1.2, now);
+    kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    kick.connect(kickGain); kickGain.connect(ctx.destination);
+    kick.start(now); kick.stop(now + 0.4);
+
+    // Нисходящий свист (slide whistle вниз)
+    const whistle = ctx.createOscillator();
+    const wGain = ctx.createGain();
+    whistle.type = 'sine';
+    whistle.frequency.setValueAtTime(1200, now + 0.05);
+    whistle.frequency.exponentialRampToValueAtTime(200, now + 0.7);
+    wGain.gain.setValueAtTime(0.5, now + 0.05);
+    wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    whistle.connect(wGain); wGain.connect(ctx.destination);
+    whistle.start(now + 0.05); whistle.stop(now + 0.75);
+
+    // Три коротких акцента "та-да-дам"
+    [0.1, 0.22, 0.38].forEach((t, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.value = [300, 380, 500][i];
+        g.gain.setValueAtTime(0.3, now + t);
+        g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.1);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + t); o.stop(now + t + 0.1);
+    });
+}
+
 function playTickSound() {
     const ctx = getAudioCtx();
     const osc = ctx.createOscillator();
@@ -250,9 +290,14 @@ function showWheelResult(idx) {
 
     document.getElementById('shotModal').classList.remove('hidden');
     launchConfetti();
+    playShotSound();
 
+    const prevOrder = [...prevShotOrder];
     shotCounts[name] = (shotCounts[name] || 0) + 1;
-    renderShotCounter();
+    const newRank = [...ALL_NAMES].filter(n => shotCounts[n] > 0).sort((a, b) => shotCounts[b] - shotCounts[a]).indexOf(name);
+    const oldRank = prevOrder.indexOf(name);
+    const movedUp = (oldRank === -1 || newRank < oldRank) ? name : null;
+    renderShotCounter(movedUp);
 }
 
 function closeModal() {
@@ -304,24 +349,43 @@ function renderPlayerPanel() {
     });
 }
 
-function renderShotCounter() {
+let prevShotOrder = [];
+
+function renderShotCounter(movedUp) {
     const panel = document.getElementById('shotCounter');
     if (!panel) return;
     const hasShots = ALL_NAMES.some(n => shotCounts[n] > 0);
     panel.innerHTML = hasShots ? '<div class="side-label">ШОТЫ</div>' : '';
-    const sorted = [...ALL_NAMES].filter(n => shotCounts[n] > 0).sort((a, b) => shotCounts[b] - shotCounts[a]);
-    sorted.forEach(name => {
-        const count = shotCounts[name] || 0;
-        const photo = PHOTOS[name];
-        const div = document.createElement('div');
-        div.className = 'side-card';
-        div.title = name;
-        const photoHtml = photo
-            ? `<img class="side-photo" src="${photo}" alt="${name}">`
-            : `<div class="side-photo side-photo--placeholder">👤</div>`;
-        div.innerHTML = `<div class="side-photo-wrap">${photoHtml}<div class="shot-badge">${count}</div></div>`;
-        panel.appendChild(div);
+
+    // Группируем по кол-ву шотов (убывание)
+    const withShots = [...ALL_NAMES].filter(n => shotCounts[n] > 0);
+    withShots.sort((a, b) => shotCounts[b] - shotCounts[a]);
+    const groups = [];
+    withShots.forEach(name => {
+        const count = shotCounts[name];
+        const last = groups[groups.length - 1];
+        if (last && last.count === count) last.names.push(name);
+        else groups.push({ count, names: [name] });
     });
+
+    groups.forEach(group => {
+        const row = document.createElement('div');
+        row.className = 'shot-row';
+        group.names.forEach(name => {
+            const photo = PHOTOS[name];
+            const div = document.createElement('div');
+            div.className = 'side-card' + (name === movedUp ? ' shot-jump' : '');
+            div.title = name;
+            const photoHtml = photo
+                ? `<img class="side-photo" src="${photo}" alt="${name}">`
+                : `<div class="side-photo side-photo--placeholder">👤</div>`;
+            div.innerHTML = `<div class="side-photo-wrap">${photoHtml}<div class="shot-badge">${group.count}</div></div>`;
+            row.appendChild(div);
+        });
+        panel.appendChild(row);
+    });
+
+    prevShotOrder = withShots;
 }
 
 function renderPlayerList() { renderPlayerPanel(); }
